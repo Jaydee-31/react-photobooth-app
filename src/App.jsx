@@ -15,33 +15,49 @@ function useIsMobile() {
 	return isMobile;
 }
 
-const PANEL_META = {
-	preview: { icon: "🖼️", label: "PREVIEW" },
-	template: { icon: "🎨", label: "TEMPLATE" },
-	print: { icon: "🖨️", label: "PRINT" },
-};
+const NAV_ITEMS = [
+	{ id: "template", icon: "🎨", label: "TEMPLATE" },
+	{ id: "print", icon: "🖨️", label: "PRINT" },
+];
 
-// Slide-over panel shared between desktop (overlays left panel) and mobile (overlays camera)
-function SlidePanel({ open, onClose, title, icon, children, tall = false }) {
+function Drawer({ activePanel, onClose, template, setTemplate, photos }) {
+	const open = activePanel === "template" || activePanel === "print";
 	return (
 		<div
-			className={`absolute inset-x-0 bottom-0 bg-panel flex flex-col overflow-hidden rounded-t-[20px] border border-rim border-b-0 z-20
-        ${tall ? "h-[88%]" : "h-[80%]"}
-        ${open ? "translate-y-0" : "translate-y-[105%]"}`}
-			style={{ transition: "transform 0.38s cubic-bezier(0.4, 0, 0.2, 1)" }}>
-			<div className="flex justify-center pt-2.5 shrink-0">
-				<div className="w-9 h-1 rounded-full bg-dim" />
-			</div>
-			<div className="flex items-center justify-between px-4 pt-2 pb-3 border-b border-edge shrink-0">
-				<div className="flex items-center gap-2">
-					<span className="text-base">{icon}</span>
-					<span className="text-[13px] font-mono text-gold font-bold tracking-wider">{title}</span>
+			style={{ transition: "transform 0.32s cubic-bezier(0.4, 0, 0.2, 1)" }}
+			className={`absolute bottom-0 inset-x-0 h-[25vh] bg-panel border-t border-rim z-20 flex flex-col
+        ${open ? "translate-y-0" : "translate-y-full"}`}>
+			<div className="flex items-center justify-between px-3 py-2 border-b border-edge shrink-0">
+				<div className="flex items-center gap-1.5">
+					<span className="text-sm">{activePanel === "template" ? "🎨" : "🖨️"}</span>
+					<span className="text-[11px] font-mono text-gold font-bold tracking-wider uppercase">{activePanel}</span>
 				</div>
-				<button onClick={onClose} className="w-7 h-7 rounded-full bg-[#222] border-none text-sub cursor-pointer flex items-center justify-center text-sm">
+				<button onClick={onClose} className="w-5 h-5 rounded-full bg-[#222] border-none text-sub cursor-pointer flex items-center justify-center text-[10px]">
 					✕
 				</button>
 			</div>
-			<div className="flex-1 overflow-y-auto p-4">{children}</div>
+			<div className="flex-1 overflow-y-auto p-3">
+				{activePanel === "template" && <TemplateEditor template={template} onChange={setTemplate} />}
+				{activePanel === "print" && <PrintManager template={template} photos={photos} />}
+			</div>
+		</div>
+	);
+}
+
+function BottomNav({ activePanel, onToggle }) {
+	return (
+		<div className="flex border-t border-edge shrink-0">
+			{NAV_ITEMS.map((item) => (
+				<button
+					key={item.id}
+					onClick={() => onToggle(item.id)}
+					className={`flex-1 py-2.5 border-none cursor-pointer text-[10px] font-mono font-bold tracking-wider
+            flex flex-col items-center gap-0.5 transition-all border-t-2
+            ${activePanel === item.id ? "bg-panel-active text-gold border-t-gold" : "bg-transparent text-muted border-t-transparent"}`}>
+					<span className="text-base">{item.icon}</span>
+					{item.label}
+				</button>
+			))}
 		</div>
 	);
 }
@@ -49,7 +65,8 @@ function SlidePanel({ open, onClose, title, icon, children, tall = false }) {
 export default function App() {
 	const [capturedPhotos, setCapturedPhotos] = useState([]);
 	const [template, setTemplate] = useState(DEFAULT_TEMPLATE);
-	const [activePanel, setActivePanel] = useState(null);
+	const [activePanel, setActivePanel] = useState(null); // null | "template" | "print"
+	const [previewOpen, setPreviewOpen] = useState(false); // mobile only
 	const isMobile = useIsMobile();
 
 	const handleCapture = (img) => {
@@ -59,111 +76,96 @@ export default function App() {
 		});
 	};
 
-	const togglePanel = (panel) => setActivePanel((prev) => (prev === panel ? null : panel));
+	const togglePanel = (panel) => {
+		if (isMobile && !previewOpen) setPreviewOpen(true);
+		setActivePanel((prev) => (prev === panel ? null : panel));
+	};
+
 	const photoCount = template.photoLayout === "single" ? 1 : template.photos;
-
-	// On desktop: template/print slide over the left panel
-	// On mobile:  preview/template/print slide over the camera
-	const desktopPanelOpen = !isMobile && (activePanel === "template" || activePanel === "print");
-	const mobilePanelOpen = isMobile && activePanel !== null;
-
-	const meta = PANEL_META[activePanel] ?? {};
 
 	return (
 		<div className="flex h-screen bg-surface text-white font-sans overflow-hidden">
-			{/* ── Desktop Left Panel ── */}
+			{/* ── Desktop: Left Preview Panel ── */}
 			{!isMobile && (
-				<div className="w-55 shrink-0 bg-panel border-r border-edge flex flex-col overflow-hidden relative">
+				<div className="w-55 shrink-0 bg-panel border-r border-edge flex flex-col overflow-hidden">
+					{/* Header */}
 					<div className="px-3.5 pt-4 pb-3.5 border-b border-edge shrink-0">
 						<div className="font-serif text-xl text-gold tracking-tight">✦ Photo Booth</div>
 						<div className="text-[10px] text-muted font-mono mt-1 tracking-widest">LIVE PREVIEW</div>
 					</div>
 
-					<div className="flex-1 flex items-center justify-center p-3 overflow-hidden" style={{ background: "#080810", backgroundImage: "radial-gradient(#1a1a2a 1px, transparent 1px)", backgroundSize: "20px 20px" }}>
-						<div className="w-full rounded-sm" style={{ boxShadow: "0 8px 40px #000, 0 0 0 1px #2a2a3a" }}>
-							<TemplatePreview template={template} photos={capturedPhotos} />
-						</div>
-					</div>
-
-					<div className="p-3 border-t border-edge shrink-0">
-						<div className="flex items-center justify-between mb-2">
-							<span className="text-[10px] text-muted font-mono tracking-widest">PHOTOS</span>
-							<span className="text-[10px] text-gold font-mono">
-								{capturedPhotos.length} / {photoCount}
-							</span>
-						</div>
-						<div className="flex gap-1 mb-3">
-							{Array.from({ length: photoCount }).map((_, i) => (
-								<div key={i} className={`flex-1 h-0.75 rounded-full transition-colors duration-300 ${capturedPhotos[i] ? "bg-gold" : "bg-dim"}`} />
-							))}
-						</div>
-
-						<button
-							onClick={() => setCapturedPhotos([])}
-							disabled={capturedPhotos.length === 0}
-							className="w-full mb-2 py-2 border border-dim rounded-lg text-[11px] font-mono bg-transparent cursor-pointer
-                text-sub disabled:text-dim disabled:cursor-default">
-							CLEAR ({capturedPhotos.length})
-						</button>
-						<div className="flex gap-2">
-							{[
-								{ id: "template", icon: "🎨", label: "TEMPLATE" },
-								{ id: "print", icon: "🖨️", label: "PRINT" },
-							].map((item) => (
-								<button
-									key={item.id}
-									onClick={() => togglePanel(item.id)}
-									className={`flex-1 py-2 rounded-lg border text-[10px] font-mono font-bold tracking-wider flex flex-col items-center gap-1 cursor-pointer transition-all
-                    ${activePanel === item.id ? "border-gold bg-panel-active text-gold" : "border-dim text-muted bg-transparent"}`}>
-									<span className="text-sm">{item.icon}</span>
-									{item.label}
+					{/* Content + drawer (relative container so drawer positions above nav) */}
+					<div className="flex-1 relative overflow-hidden">
+						<div className="h-full overflow-y-auto flex flex-col">
+							{/* Preview canvas */}
+							<div className="flex-1 flex items-center justify-center p-3" style={{ background: "#080810", backgroundImage: "radial-gradient(#1a1a2a 1px, transparent 1px)", backgroundSize: "20px 20px" }}>
+								<div className="w-full rounded-sm" style={{ boxShadow: "0 8px 40px #000, 0 0 0 1px #2a2a3a" }}>
+									<TemplatePreview template={template} photos={capturedPhotos} />
+								</div>
+							</div>
+							{/* Status */}
+							<div className="p-3 border-t border-edge shrink-0">
+								<div className="flex items-center justify-between mb-2">
+									<span className="text-[10px] text-muted font-mono tracking-widest">PHOTOS</span>
+									<span className="text-[10px] text-gold font-mono">
+										{capturedPhotos.length} / {photoCount}
+									</span>
+								</div>
+								<div className="flex gap-1 mb-2.5">
+									{Array.from({ length: photoCount }).map((_, i) => (
+										<div key={i} className={`flex-1 h-0.75 rounded-full transition-colors duration-300 ${capturedPhotos[i] ? "bg-gold" : "bg-dim"}`} />
+									))}
+								</div>
+								<button onClick={() => setCapturedPhotos([])} disabled={capturedPhotos.length === 0} className="w-full py-2 border border-dim rounded-lg text-[11px] font-mono bg-transparent cursor-pointer text-sub disabled:text-dim disabled:cursor-default">
+									CLEAR ({capturedPhotos.length})
 								</button>
-							))}
+							</div>
 						</div>
+
+						{/* 25vh drawer — absolute, sits above the bottom nav */}
+						<Drawer activePanel={activePanel} onClose={() => setActivePanel(null)} template={template} setTemplate={setTemplate} photos={capturedPhotos} />
 					</div>
 
-					{/* Slide-over: overlays the left panel only */}
-					<SlidePanel open={desktopPanelOpen} onClose={() => setActivePanel(null)} icon={meta.icon} title={meta.label}>
-						{activePanel === "template" && <TemplateEditor template={template} onChange={setTemplate} />}
-						{activePanel === "print" && <PrintManager template={template} photos={capturedPhotos} />}
-					</SlidePanel>
+					{/* Bottom nav — outside the relative container, always visible */}
+					<BottomNav activePanel={activePanel} onToggle={togglePanel} />
 				</div>
 			)}
 
-			{/* ── Camera (+ mobile sheet) ── */}
-			<div className="flex-1 relative overflow-hidden">
-				<CameraView onCapture={handleCapture} capturedPhotos={capturedPhotos} template={template} onPreview={isMobile ? () => setActivePanel("preview") : null} />
+			{/* ── Camera ── */}
+			<div className="flex-1 flex flex-col overflow-hidden">
+				<div className="flex-1 relative overflow-hidden">
+					<CameraView onCapture={handleCapture} capturedPhotos={capturedPhotos} template={template} onPreview={isMobile ? () => setPreviewOpen(true) : null} />
+				</div>
 
-				{/* Mobile: backdrop */}
-				{isMobile && (
-					<div
-						onClick={() => setActivePanel(null)}
-						className={`absolute inset-0 bg-black/55 z-15 transition-opacity duration-300 cursor-pointer
-              ${mobilePanelOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
-					/>
-				)}
 
-				{/* Mobile slide-up sheet */}
-				{isMobile && (
-					<SlidePanel
-						open={mobilePanelOpen}
-						onClose={() => setActivePanel(null)}
-						icon={meta.icon}
-						title={
-							activePanel !== "preview" ? (
-								<span className="flex items-center gap-2">
-									<button onClick={() => setActivePanel("preview")} className="w-6 h-6 rounded-full bg-[#222] border-none text-sub cursor-pointer flex items-center justify-center text-xs">
-										←
-									</button>
-									{meta.label}
-								</span>
-							) : (
-								meta.label
-							)
-						}
-						tall={activePanel === "preview"}>
-						{activePanel === "preview" && (
-							<div className="flex flex-col items-center gap-4">
+			</div>
+
+			{/* ── Mobile: Full Screen Preview (fixed) ── */}
+			{isMobile && (
+				<div
+					style={{ transition: "transform 0.38s cubic-bezier(0.4, 0, 0.2, 1)" }}
+					className={`fixed inset-0 bg-panel z-50 flex flex-col overflow-hidden
+            ${previewOpen ? "translate-y-0" : "translate-y-full"}`}>
+					{/* Header */}
+					<div className="flex items-center justify-between px-4 pt-12 pb-3 border-b border-edge shrink-0">
+						<div className="flex items-center gap-2">
+							<span className="text-base">🖼️</span>
+							<span className="text-[13px] font-mono text-gold font-bold tracking-wider">PREVIEW</span>
+						</div>
+						<button
+							onClick={() => {
+								setPreviewOpen(false);
+								setActivePanel(null);
+							}}
+							className="w-7 h-7 rounded-full bg-[#222] border-none text-sub cursor-pointer flex items-center justify-center text-sm">
+							✕
+						</button>
+					</div>
+
+					{/* Content + drawer (relative container so drawer positions above nav) */}
+					<div className="flex-1 relative overflow-hidden">
+						<div className="h-full overflow-y-auto">
+							<div className="flex flex-col items-center gap-3 p-4">
 								<div className="flex items-center justify-between w-full">
 									<span className="text-[10px] text-muted font-mono tracking-widest">PHOTOS</span>
 									<span className="text-[10px] text-gold font-mono">
@@ -175,42 +177,28 @@ export default function App() {
 										<div key={i} className={`flex-1 h-0.75 rounded-full transition-colors duration-300 ${capturedPhotos[i] ? "bg-gold" : "bg-dim"}`} />
 									))}
 								</div>
-								<div className="w-[65%] rounded-sm" style={{ boxShadow: "0 8px 40px #000, 0 0 0 1px #2a2a3a" }}>
+								<div className="w-2/3 rounded-sm" style={{ boxShadow: "0 8px 40px #000, 0 0 0 1px #2a2a3a" }}>
 									<TemplatePreview template={template} photos={capturedPhotos} />
-								</div>
-								<div className="flex gap-3 w-full mt-2">
-									{[
-										{ id: "template", icon: "🎨", label: "TEMPLATE" },
-										{ id: "print", icon: "🖨️", label: "PRINT" },
-									].map((item) => (
-										<button
-											key={item.id}
-											onClick={() => setActivePanel(item.id)}
-											className="flex-1 py-3 border border-dim rounded-xl text-[11px] font-mono font-bold tracking-wider
-                        flex flex-col items-center gap-1.5 cursor-pointer bg-transparent text-muted
-                        hover:border-gold hover:text-gold transition-all">
-											<span className="text-xl">{item.icon}</span>
-											{item.label}
-										</button>
-									))}
 								</div>
 								<button
 									onClick={() => {
 										setCapturedPhotos([]);
-										setActivePanel(null);
 									}}
 									disabled={capturedPhotos.length === 0}
-									className="w-full py-2.5 border border-dim rounded-lg text-[11px] font-mono bg-transparent
-                    text-sub disabled:text-dim disabled:cursor-default cursor-pointer">
+									className="w-full py-2.5 border border-dim rounded-lg text-[11px] font-mono bg-transparent text-sub disabled:text-dim disabled:cursor-default cursor-pointer">
 									CLEAR ({capturedPhotos.length})
 								</button>
 							</div>
-						)}
-						{activePanel === "template" && <TemplateEditor template={template} onChange={setTemplate} />}
-						{activePanel === "print" && <PrintManager template={template} photos={capturedPhotos} />}
-					</SlidePanel>
-				)}
-			</div>
+						</div>
+
+						{/* 25vh drawer — absolute, sits above the bottom nav */}
+						<Drawer activePanel={activePanel} onClose={() => setActivePanel(null)} template={template} setTemplate={setTemplate} photos={capturedPhotos} />
+					</div>
+
+					{/* Bottom nav — outside the relative container, always visible */}
+					<BottomNav activePanel={activePanel} onToggle={togglePanel} />
+				</div>
+			)}
 		</div>
 	);
 }
