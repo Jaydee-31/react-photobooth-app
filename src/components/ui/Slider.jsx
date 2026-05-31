@@ -1,13 +1,13 @@
 export default function Slider({ label, value, min, max, step = 1, onChange, unit = "" }) {
   return (
-    <div style={{ marginBottom: 12 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-        <span style={{ fontSize: 11, color: "#aaa", fontFamily: "DM Mono, monospace", textTransform: "uppercase", letterSpacing: 1 }}>{label}</span>
-        <span style={{ fontSize: 11, color: "#e8c547", fontFamily: "DM Mono, monospace" }}>{value}{unit}</span>
+    <div className="mb-3">
+      <div className="flex justify-between mb-1">
+        <span className="text-[11px] text-[#aaa] font-mono uppercase tracking-wider">{label}</span>
+        <span className="text-[11px] text-gold font-mono">{value}{unit}</span>
       </div>
       <input type="range" min={min} max={max} step={step} value={value}
         onChange={e => onChange(Number(e.target.value))}
-        style={{ width: "100%", accentColor: "#e8c547", cursor: "pointer" }} />
+        className="w-full cursor-pointer accent-gold" />
     </div>
   );
 }

@@ -70,8 +70,7 @@ export default function PrintManager({ template, photos }) {
       let drawn = 0;
       photoRects.forEach((rect, i) => {
         ctx.save();
-        const r = t.photoRadius;
-        ctx.beginPath(); ctx.roundRect(rect.x, rect.y, rect.w, rect.h, r); ctx.clip();
+        ctx.beginPath(); ctx.roundRect(rect.x, rect.y, rect.w, rect.h, t.photoRadius); ctx.clip();
         if (photos[i]) {
           const img = photos[i];
           const ia = img.width / img.height, ra = rect.w / rect.h;
@@ -123,15 +122,7 @@ export default function PrintManager({ template, photos }) {
       const dataUrl = canvas.toDataURL("image/png");
       const win = window.open("", "_blank", "width=800,height=600");
       win.document.write(`<!DOCTYPE html><html><head><title>Photo Booth Print</title>
-        <style>
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { background: #000; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
-          img { max-width: 100vw; max-height: 100vh; object-fit: contain; }
-          @media print {
-            body { background: white; }
-            img { width: 4in; height: 6in; object-fit: contain; }
-          }
-        </style>
+        <style>* { margin:0; padding:0; box-sizing:border-box; } body { background:#000; display:flex; align-items:center; justify-content:center; min-height:100vh; } img { max-width:100vw; max-height:100vh; object-fit:contain; } @media print { body { background:white; } img { width:4in; height:6in; object-fit:contain; } }</style>
       </head><body><img src="${dataUrl}" /></body></html>`);
       win.document.close();
       win.focus();
@@ -153,29 +144,31 @@ export default function PrintManager({ template, photos }) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      <div style={{ background: "#111", borderRadius: 10, padding: 14 }}>
-        <div style={{ fontSize: 10, color: "#666", fontFamily: "DM Mono, monospace", textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>Epson Printer Settings</div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: 11, color: "#888", fontFamily: "DM Mono, monospace" }}>
-          <div>Size: <span style={{ color: "#e8c547" }}>4×6 in</span></div>
-          <div>DPI: <span style={{ color: "#e8c547" }}>300</span></div>
-          <div>Copies: <span style={{ color: "#e8c547" }}>1</span></div>
-          <div>Color: <span style={{ color: "#e8c547" }}>Full</span></div>
+    <div className="flex flex-col gap-2.5">
+      <div className="bg-[#111] rounded-xl p-3.5">
+        <div className="text-[10px] text-[#666] font-mono uppercase tracking-widest mb-2">Epson Printer Settings</div>
+        <div className="grid grid-cols-2 gap-2 text-[11px] text-[#888] font-mono">
+          <div>Size: <span className="text-gold">4×6 in</span></div>
+          <div>DPI: <span className="text-gold">300</span></div>
+          <div>Copies: <span className="text-gold">1</span></div>
+          <div>Color: <span className="text-gold">Full</span></div>
         </div>
       </div>
+
       <button onClick={handlePrint} disabled={printing || photos.length === 0}
-        style={{ padding: "16px 0", border: "none", borderRadius: 10, cursor: photos.length === 0 ? "default" : "pointer",
-          background: photos.length === 0 ? "#1a1a1a" : "linear-gradient(135deg, #e8c547, #f4a500)",
-          color: photos.length === 0 ? "#444" : "#111", fontFamily: "Outfit, sans-serif", fontWeight: 800, fontSize: 15, letterSpacing: 0.5 }}>
+        className={`py-4 rounded-xl border-none text-[15px] font-extrabold tracking-wider font-sans
+          ${photos.length === 0 ? "bg-[#1a1a1a] text-[#444] cursor-default" : "bg-linear-to-br from-gold to-gold-bright text-black cursor-pointer"}`}>
         🖨️ PRINT NOW
       </button>
+
       <button onClick={handleDownload} disabled={photos.length === 0}
-        style={{ padding: "12px 0", border: "2px solid #333", borderRadius: 10, cursor: photos.length === 0 ? "default" : "pointer",
-          background: "transparent", color: photos.length === 0 ? "#444" : "#aaa", fontFamily: "Outfit, sans-serif", fontWeight: 600, fontSize: 14 }}>
+        className={`py-3 border-2 border-dim rounded-xl font-sans font-semibold text-sm bg-transparent
+          ${photos.length === 0 ? "text-[#444] cursor-default" : "text-[#aaa] cursor-pointer"}`}>
         ⬇ DOWNLOAD PNG
       </button>
-      {printerMsg && <div style={{ fontSize: 12, color: "#e8c547", fontFamily: "DM Mono, monospace", textAlign: "center", padding: 8 }}>{printerMsg}</div>}
-      {photos.length === 0 && <div style={{ fontSize: 11, color: "#555", fontFamily: "DM Mono, monospace", textAlign: "center" }}>Take photos first to enable printing</div>}
+
+      {printerMsg && <div className="text-xs text-gold font-mono text-center p-2">{printerMsg}</div>}
+      {photos.length === 0 && <div className="text-[11px] text-muted font-mono text-center">Take photos first to enable printing</div>}
     </div>
   );
 }

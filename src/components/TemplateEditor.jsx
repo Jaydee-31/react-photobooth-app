@@ -10,25 +10,20 @@ export default function TemplateEditor({ template, onChange }) {
 
   const set = (key, val) => onChange({ ...template, [key]: val });
   const setNested = (key, subkey, val) => onChange({ ...template, [key]: { ...template[key], [subkey]: val } });
-
-  const addSticker = (emoji) => {
-    const sticker = { emoji, x: 0.5, y: 0.5, size: 48, id: Date.now() };
-    set("stickers", [...(template.stickers || []), sticker]);
-  };
-
+  const addSticker = (emoji) => set("stickers", [...(template.stickers || []), { emoji, x: 0.5, y: 0.5, size: 48, id: Date.now() }]);
   const removeSticker = (id) => set("stickers", template.stickers.filter(s => s.id !== id));
 
   const TABS = [
-    { id: "bg", label: "BG" },
-    { id: "border", label: "FRAME" },
-    { id: "layout", label: "LAYOUT" },
-    { id: "text", label: "TEXT" },
-    { id: "fx", label: "FX" },
+    { id: "bg",       label: "BG" },
+    { id: "border",   label: "FRAME" },
+    { id: "layout",   label: "LAYOUT" },
+    { id: "text",     label: "TEXT" },
+    { id: "fx",       label: "FX" },
     { id: "stickers", label: "🎉" },
   ];
 
   return (
-    <div style={{ fontFamily: "DM Mono, monospace" }}>
+    <div className="font-mono">
       <Tabs tabs={TABS} active={tab} onChange={setTab} />
 
       {tab === "bg" && (
@@ -39,7 +34,7 @@ export default function TemplateEditor({ template, onChange }) {
           {template.bgType === "solid" && <ColorPicker label="Color" value={template.bgColor} onChange={v => set("bgColor", v)} />}
           {template.bgType === "gradient" && (<>
             <ColorPicker label="From" value={template.bgGradient.from} onChange={v => setNested("bgGradient", "from", v)} />
-            <ColorPicker label="To" value={template.bgGradient.to} onChange={v => setNested("bgGradient", "to", v)} />
+            <ColorPicker label="To"   value={template.bgGradient.to}   onChange={v => setNested("bgGradient", "to", v)} />
             <Slider label="Angle" value={template.bgGradient.angle} min={0} max={360} unit="°" onChange={v => setNested("bgGradient", "angle", v)} />
           </>)}
           <Select label="Pattern Overlay" value={template.bgPattern}
@@ -50,26 +45,25 @@ export default function TemplateEditor({ template, onChange }) {
 
       {tab === "border" && (
         <div>
-          <ColorPicker label="Border Color" value={template.borderColor} onChange={v => set("borderColor", v)} />
-          <Slider label="Border Width" value={template.borderWidth} min={0} max={40} unit="px" onChange={v => set("borderWidth", v)} />
-          <Slider label="Photo Padding" value={template.photoPadding} min={8} max={80} unit="px" onChange={v => set("photoPadding", v)} />
-          <Slider label="Photo Gap" value={template.photoGap} min={0} max={40} unit="px" onChange={v => set("photoGap", v)} />
-          <Slider label="Photo Corners" value={template.photoRadius} min={0} max={32} unit="px" onChange={v => set("photoRadius", v)} />
+          <ColorPicker label="Border Color"  value={template.borderColor}  onChange={v => set("borderColor", v)} />
+          <Slider label="Border Width"  value={template.borderWidth}  min={0}  max={40} unit="px" onChange={v => set("borderWidth", v)} />
+          <Slider label="Photo Padding" value={template.photoPadding} min={8}  max={80} unit="px" onChange={v => set("photoPadding", v)} />
+          <Slider label="Photo Gap"     value={template.photoGap}     min={0}  max={40} unit="px" onChange={v => set("photoGap", v)} />
+          <Slider label="Photo Corners" value={template.photoRadius}  min={0}  max={32} unit="px" onChange={v => set("photoRadius", v)} />
         </div>
       )}
 
       {tab === "layout" && (
         <div>
-          <div style={{ marginBottom: 12 }}>
-            <div style={{ fontSize: 11, color: "#aaa", textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>Layout</div>
-            <div style={{ display: "flex", gap: 8 }}>
+          <div className="mb-3">
+            <div className="text-[11px] text-[#aaa] uppercase tracking-wider mb-2">Layout</div>
+            <div className="flex gap-2">
               {[{ v: "strip", label: "Strip", icon: "▬▬▬" }, { v: "grid", label: "Grid", icon: "⊞" }, { v: "single", label: "Single", icon: "▬" }].map(opt => (
                 <button key={opt.v} onClick={() => set("photoLayout", opt.v)}
-                  style={{ flex: 1, padding: "12px 4px", border: "2px solid", borderRadius: 8, cursor: "pointer", fontSize: 10, fontFamily: "DM Mono, monospace",
-                    borderColor: template.photoLayout === opt.v ? "#e8c547" : "#333",
-                    background: template.photoLayout === opt.v ? "#e8c54718" : "transparent",
-                    color: template.photoLayout === opt.v ? "#e8c547" : "#555" }}>
-                  <div style={{ fontSize: 18, marginBottom: 4 }}>{opt.icon}</div>{opt.label}
+                  className={`flex-1 py-3 px-1 rounded-lg border-2 cursor-pointer text-[10px] flex flex-col items-center gap-1 transition-all
+                    ${template.photoLayout === opt.v ? "border-gold bg-gold/10 text-gold" : "border-dim text-muted bg-transparent"}`}>
+                  <span className="text-lg">{opt.icon}</span>
+                  {opt.label}
                 </button>
               ))}
             </div>
@@ -82,50 +76,34 @@ export default function TemplateEditor({ template, onChange }) {
 
       {tab === "text" && (
         <div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-            <span style={{ fontSize: 11, color: "#aaa", textTransform: "uppercase", letterSpacing: 1 }}>Show Logo</span>
-            <button onClick={() => set("showLogo", !template.showLogo)}
-              style={{ width: 44, height: 24, borderRadius: 12, border: "none", cursor: "pointer",
-                background: template.showLogo ? "#e8c547" : "#333", position: "relative", transition: "all 0.2s" }}>
-              <span style={{ position: "absolute", top: 3, left: template.showLogo ? 22 : 2, width: 18, height: 18,
-                background: "#fff", borderRadius: "50%", transition: "all 0.2s" }} />
-            </button>
-          </div>
+          <Toggle label="Show Logo" value={template.showLogo} onChange={v => set("showLogo", v)} />
           {template.showLogo && (<>
-            <div style={{ marginBottom: 12 }}>
-              <div style={{ fontSize: 11, color: "#aaa", textTransform: "uppercase", letterSpacing: 1, marginBottom: 5 }}>Logo Text</div>
+            <div className="mb-3">
+              <div className="text-[11px] text-[#aaa] uppercase tracking-wider mb-1.5">Logo Text</div>
               <input value={template.logoText} onChange={e => set("logoText", e.target.value)}
-                style={{ width: "100%", background: "#1a1a1a", border: "1px solid #333", borderRadius: 6, padding: "8px 10px", color: "#fff", fontSize: 12, fontFamily: "DM Mono, monospace", boxSizing: "border-box" }} />
+                className="w-full bg-[#1a1a1a] border border-dim rounded-md px-2.5 py-2 text-white text-xs font-mono" />
             </div>
             <Select label="Position" value={template.logoPosition}
               options={[{ value: "bottom", label: "Bottom" }, { value: "top", label: "Top" }]}
               onChange={v => set("logoPosition", v)} />
             <ColorPicker label="Logo Color" value={template.logoColor} onChange={v => set("logoColor", v)} />
             <Slider label="Logo Size" value={template.logoSize} min={16} max={72} unit="px" onChange={v => set("logoSize", v)} />
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <span style={{ fontSize: 11, color: "#aaa", textTransform: "uppercase", letterSpacing: 1 }}>Show Date</span>
-              <button onClick={() => set("showDate", !template.showDate)}
-                style={{ width: 44, height: 24, borderRadius: 12, border: "none", cursor: "pointer",
-                  background: template.showDate ? "#e8c547" : "#333", position: "relative", transition: "all 0.2s" }}>
-                <span style={{ position: "absolute", top: 3, left: template.showDate ? 22 : 2, width: 18, height: 18,
-                  background: "#fff", borderRadius: "50%", transition: "all 0.2s" }} />
-              </button>
-            </div>
+            <Toggle label="Show Date" value={template.showDate} onChange={v => set("showDate", v)} />
           </>)}
         </div>
       )}
 
       {tab === "fx" && (
         <div>
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ fontSize: 11, color: "#aaa", textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>Photo Filter</div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+          <div className="mb-4">
+            <div className="text-[11px] text-[#aaa] uppercase tracking-wider mb-2">Photo Filter</div>
+            <div className="flex flex-wrap gap-1.5">
               {Object.keys(FILTERS).map(f => (
                 <button key={f} onClick={() => set("filter", f)}
-                  style={{ padding: "6px 12px", border: "2px solid", borderRadius: 20, cursor: "pointer", fontSize: 10, fontFamily: "DM Mono, monospace", fontWeight: 600, textTransform: "uppercase",
-                    borderColor: template.filter === f ? "#e8c547" : "#333",
-                    background: template.filter === f ? "#e8c54718" : "transparent",
-                    color: template.filter === f ? "#e8c547" : "#555" }}>{f}</button>
+                  className={`px-3 py-1.5 rounded-full border-2 text-[10px] font-mono font-bold uppercase cursor-pointer transition-all
+                    ${template.filter === f ? "border-gold bg-gold/10 text-gold" : "border-dim text-muted bg-transparent"}`}>
+                  {f}
+                </button>
               ))}
             </div>
           </div>
@@ -136,32 +114,47 @@ export default function TemplateEditor({ template, onChange }) {
 
       {tab === "stickers" && (
         <div>
-          <div style={{ fontSize: 11, color: "#aaa", textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>Add Sticker</div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+          <div className="text-[11px] text-[#aaa] uppercase tracking-wider mb-2">Add Sticker</div>
+          <div className="flex flex-wrap gap-2 mb-4">
             {STICKER_OPTIONS.map(s => (
               <button key={s} onClick={() => addSticker(s)}
-                style={{ width: 40, height: 40, fontSize: 22, border: "2px solid #333", borderRadius: 8, background: "#1a1a1a", cursor: "pointer" }}>{s}</button>
+                className="w-10 h-10 text-2xl border-2 border-dim rounded-lg bg-[#1a1a1a] cursor-pointer hover:border-gold transition-colors">
+                {s}
+              </button>
             ))}
           </div>
           {template.stickers?.length > 0 && (
             <div>
-              <div style={{ fontSize: 11, color: "#aaa", textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>Active Stickers</div>
+              <div className="text-[11px] text-[#aaa] uppercase tracking-wider mb-2">Active Stickers</div>
               {template.stickers.map(s => (
-                <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, background: "#1a1a1a", borderRadius: 8, padding: "8px 10px" }}>
-                  <span style={{ fontSize: 20 }}>{s.emoji}</span>
-                  <div style={{ flex: 1 }}>
-                    <Slider label="X" value={Math.round(s.x * 100)} min={5} max={95} unit="%" onChange={v => set("stickers", template.stickers.map(st => st.id === s.id ? { ...st, x: v / 100 } : st))} />
-                    <Slider label="Y" value={Math.round(s.y * 100)} min={5} max={95} unit="%" onChange={v => set("stickers", template.stickers.map(st => st.id === s.id ? { ...st, y: v / 100 } : st))} />
-                    <Slider label="Size" value={s.size} min={16} max={120} onChange={v => set("stickers", template.stickers.map(st => st.id === s.id ? { ...st, size: v } : st))} />
+                <div key={s.id} className="flex items-center gap-2 mb-2 bg-[#1a1a1a] rounded-lg p-2.5">
+                  <span className="text-xl">{s.emoji}</span>
+                  <div className="flex-1">
+                    <Slider label="X"    value={Math.round(s.x * 100)} min={5}  max={95}  unit="%" onChange={v => set("stickers", template.stickers.map(st => st.id === s.id ? { ...st, x: v / 100 } : st))} />
+                    <Slider label="Y"    value={Math.round(s.y * 100)} min={5}  max={95}  unit="%" onChange={v => set("stickers", template.stickers.map(st => st.id === s.id ? { ...st, y: v / 100 } : st))} />
+                    <Slider label="Size" value={s.size}                min={16} max={120}        onChange={v => set("stickers", template.stickers.map(st => st.id === s.id ? { ...st, size: v } : st))} />
                   </div>
                   <button onClick={() => removeSticker(s.id)}
-                    style={{ background: "#ff4444", border: "none", borderRadius: 6, color: "#fff", cursor: "pointer", padding: "4px 8px", fontSize: 12 }}>✕</button>
+                    className="bg-red-500 border-none rounded-md text-white cursor-pointer px-2 py-1 text-xs">✕</button>
                 </div>
               ))}
             </div>
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+function Toggle({ label, value, onChange }) {
+  return (
+    <div className="flex justify-between items-center mb-3">
+      <span className="text-[11px] text-[#aaa] uppercase tracking-wider">{label}</span>
+      <button onClick={() => onChange(!value)}
+        className="relative w-11 h-6 rounded-full border-none cursor-pointer transition-colors duration-200"
+        style={{ background: value ? "#e8c547" : "#333" }}>
+        <span className={`absolute top-0.75 h-4.5 w-4.5 bg-white rounded-full transition-all duration-200 ${value ? "left-5.5" : "left-0.5"}`} />
+      </button>
     </div>
   );
 }

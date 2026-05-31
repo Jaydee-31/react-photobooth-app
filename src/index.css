@@ -1,34 +1,29 @@
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", sans-serif;
+  --font-mono: "DM Mono", monospace;
+  --font-serif: "DM Serif Display", serif;
+
+  --color-gold: #e8c547;
+  --color-gold-bright: #f4a500;
+  --color-surface: #0a0a0f;
+  --color-panel: #111114;
+  --color-panel-active: #1a1a24;
+  --color-edge: #1e1e28;
+  --color-rim: #2a2a3a;
+  --color-muted: #555555;
+  --color-dim: #333333;
+  --color-sub: #888888;
 }
 
-body {
-  background: #0a0a0f;
-  color: #fff;
-}
-
-::-webkit-scrollbar {
-  width: 4px;
-}
-::-webkit-scrollbar-track {
-  background: #111;
-}
-::-webkit-scrollbar-thumb {
-  background: #333;
-  border-radius: 2px;
-}
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: #111; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+input[type=range] { height: 4px; }
+select option { background: #1a1a2e; }
 
 @keyframes pulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.1); }
-}
-
-input[type=range] {
-  height: 4px;
-}
-
-select option {
-  background: #1a1a2e;
 }
