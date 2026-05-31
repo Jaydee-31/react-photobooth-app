@@ -31,7 +31,6 @@ src/
     TemplatePreview.jsx    # canvas preview of the print layout
     TemplateEditor.jsx     # tabbed template customization UI
     PrintManager.jsx       # print/download, generates full-res canvas
-    PhotoStatus.jsx        # photo count, progress bar, clear button
     ui/
       Slider.jsx
       ColorPicker.jsx
@@ -87,7 +86,6 @@ Every component root and major layout region carries a `pb-*` class for easy tar
 | `pb-camera-view` | `<CameraView>` root | `components/CameraView.jsx` |
 | `pb-template-editor` | `<TemplateEditor>` root | `components/TemplateEditor.jsx` |
 | `pb-print-manager` | `<PrintManager>` root | `components/PrintManager.jsx` |
-| `pb-photo-status` | `<PhotoStatus>` root | `components/PhotoStatus.jsx` |
 | `pb-slider` | `<Slider>` root | `components/ui/Slider.jsx` |
 | `pb-color-picker` | `<ColorPicker>` root | `components/ui/ColorPicker.jsx` |
 | `pb-tabs` | `<Tabs>` root | `components/ui/Tabs.jsx` |
