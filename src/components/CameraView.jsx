@@ -87,7 +87,7 @@ export default function CameraView({ onCapture, capturedPhotos, template, onPrev
   const plural = photoLabel > 1 && template.photoLayout !== "single" ? "S" : "";
 
   return (
-    <div className="relative w-full h-full bg-black overflow-hidden">
+    <div className="pb-camera-view relative w-full h-full bg-black overflow-hidden">
 
       {cameraError ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center p-8 gap-4">

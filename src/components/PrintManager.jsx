@@ -144,7 +144,7 @@ export default function PrintManager({ template, photos }) {
   }
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="pb-print-manager flex flex-col gap-2.5">
       <div className="bg-[#111] rounded-xl p-3.5">
         <div className="text-[10px] text-[#666] font-mono uppercase tracking-widest mb-2">Epson Printer Settings</div>
         <div className="grid grid-cols-2 gap-2 text-[11px] text-[#888] font-mono">

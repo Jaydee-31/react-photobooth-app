@@ -25,7 +25,7 @@ function Drawer({ activePanel, onClose, template, setTemplate, photos }) {
 	return (
 		<div
 			style={{ transition: "transform 0.32s cubic-bezier(0.4, 0, 0.2, 1)" }}
-			className={`absolute bottom-0 inset-x-0 h-[25vh] bg-panel border-t border-rim z-20 flex flex-col
+			className={`pb-drawer absolute bottom-0 inset-x-0 h-[25vh] bg-panel border-t border-rim z-20 flex flex-col
         ${open ? "translate-y-0" : "translate-y-full"}`}>
 			<div className="flex items-center justify-between px-3 py-2 border-b border-edge shrink-0">
 				<div className="flex items-center gap-1.5">
@@ -46,7 +46,7 @@ function Drawer({ activePanel, onClose, template, setTemplate, photos }) {
 
 function BottomNav({ activePanel, onToggle }) {
 	return (
-		<div className="flex border-t border-edge shrink-0">
+		<div className="pb-bottom-nav flex border-t border-edge shrink-0">
 			{NAV_ITEMS.map((item) => (
 				<button
 					key={item.id}
@@ -84,27 +84,27 @@ export default function App() {
 	const photoCount = template.photoLayout === "single" ? 1 : template.photos;
 
 	return (
-		<div className="flex h-screen bg-surface text-white font-sans overflow-hidden">
+		<div className="pb-app flex h-screen bg-surface text-white font-sans overflow-hidden">
 			{/* ── Desktop: Left Preview Panel ── */}
 			{!isMobile && (
-				<div className="w-55 shrink-0 bg-panel border-r border-edge flex flex-col overflow-hidden">
+				<div className="pb-preview-panel w-55 shrink-0 bg-panel border-r border-edge flex flex-col overflow-hidden">
 					{/* Header */}
-					<div className="px-3.5 pt-4 pb-3.5 border-b border-edge shrink-0">
+					<div className="pb-preview-header px-3.5 pt-4 pb-3.5 border-b border-edge shrink-0">
 						<div className="font-serif text-xl text-gold tracking-tight">✦ Photo Booth</div>
 						<div className="text-[10px] text-muted font-mono mt-1 tracking-widest">LIVE PREVIEW</div>
 					</div>
 
 					{/* Content + drawer (relative container so drawer positions above nav) */}
-					<div className="flex-1 relative overflow-hidden">
+					<div className="pb-preview-content flex-1 relative overflow-hidden">
 						<div className="h-full overflow-y-auto flex flex-col">
 							{/* Preview canvas */}
-							<div className="flex-1 flex items-center justify-center p-3" style={{ background: "#080810", backgroundImage: "radial-gradient(#1a1a2a 1px, transparent 1px)", backgroundSize: "20px 20px" }}>
+							<div className="pb-preview-canvas flex-1 flex items-center justify-center p-3" style={{ background: "#080810", backgroundImage: "radial-gradient(#1a1a2a 1px, transparent 1px)", backgroundSize: "20px 20px" }}>
 								<div className="w-full rounded-sm" style={{ boxShadow: "0 8px 40px #000, 0 0 0 1px #2a2a3a" }}>
 									<TemplatePreview template={template} photos={capturedPhotos} />
 								</div>
 							</div>
 							{/* Status */}
-							<div className="p-3 border-t border-edge shrink-0">
+							<div className="pb-photo-status p-3 border-t border-edge shrink-0">
 								<div className="flex items-center justify-between mb-2">
 									<span className="text-[10px] text-muted font-mono tracking-widest">PHOTOS</span>
 									<span className="text-[10px] text-gold font-mono">
@@ -132,22 +132,20 @@ export default function App() {
 			)}
 
 			{/* ── Camera ── */}
-			<div className="flex-1 flex flex-col overflow-hidden">
-				<div className="flex-1 relative overflow-hidden">
+			<div className="pb-camera-column flex-1 flex flex-col overflow-hidden">
+				<div className="pb-camera-area flex-1 relative overflow-hidden">
 					<CameraView onCapture={handleCapture} capturedPhotos={capturedPhotos} template={template} onPreview={isMobile ? () => setPreviewOpen(true) : null} />
 				</div>
-
-
 			</div>
 
 			{/* ── Mobile: Full Screen Preview (fixed) ── */}
 			{isMobile && (
 				<div
 					style={{ transition: "transform 0.38s cubic-bezier(0.4, 0, 0.2, 1)" }}
-					className={`fixed inset-0 bg-panel z-50 flex flex-col overflow-hidden
+					className={`pb-mobile-preview fixed inset-0 bg-panel z-50 flex flex-col overflow-hidden
             ${previewOpen ? "translate-y-0" : "translate-y-full"}`}>
 					{/* Header */}
-					<div className="flex items-center justify-between px-4 pt-12 pb-3 border-b border-edge shrink-0">
+					<div className="pb-mobile-preview-header flex items-center justify-between px-4 pt-12 pb-3 border-b border-edge shrink-0">
 						<div className="flex items-center gap-2">
 							<span className="text-base">🖼️</span>
 							<span className="text-[13px] font-mono text-gold font-bold tracking-wider">PREVIEW</span>
@@ -163,9 +161,9 @@ export default function App() {
 					</div>
 
 					{/* Content + drawer (relative container so drawer positions above nav) */}
-					<div className="flex-1 relative overflow-hidden">
+					<div className="pb-mobile-preview-content flex-1 relative overflow-hidden">
 						<div className="h-full overflow-y-auto">
-							<div className="flex flex-col items-center gap-3 p-4">
+							<div className="pb-mobile-preview-body flex flex-col items-center gap-3 p-4">
 								<div className="flex items-center justify-between w-full">
 									<span className="text-[10px] text-muted font-mono tracking-widest">PHOTOS</span>
 									<span className="text-[10px] text-gold font-mono">

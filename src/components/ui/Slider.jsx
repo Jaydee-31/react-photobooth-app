@@ -1,6 +1,6 @@
 export default function Slider({ label, value, min, max, step = 1, onChange, unit = "" }) {
   return (
-    <div className="mb-3">
+    <div className="pb-slider mb-3">
       <div className="flex justify-between mb-1">
         <span className="text-[11px] text-[#aaa] font-mono uppercase tracking-wider">{label}</span>
         <span className="text-[11px] text-gold font-mono">{value}{unit}</span>

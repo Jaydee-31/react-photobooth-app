@@ -23,7 +23,7 @@ export default function TemplateEditor({ template, onChange }) {
   ];
 
   return (
-    <div className="font-mono">
+    <div className="pb-template-editor font-mono">
       <Tabs tabs={TABS} active={tab} onChange={setTab} />
 
       {tab === "bg" && (
