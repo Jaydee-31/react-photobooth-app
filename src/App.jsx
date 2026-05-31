@@ -4,6 +4,7 @@ import TemplateEditor from "./components/TemplateEditor.jsx";
 import TemplatePreview from "./components/TemplatePreview.jsx";
 import PrintManager from "./components/PrintManager.jsx";
 import { DEFAULT_TEMPLATE } from "./constants/index.js";
+import PhotoStatus from "./components/PhotoStatus.jsx";
 
 function useIsMobile() {
 	const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
@@ -25,7 +26,7 @@ function Drawer({ activePanel, onClose, template, setTemplate, photos }) {
 	return (
 		<div
 			style={{ transition: "transform 0.32s cubic-bezier(0.4, 0, 0.2, 1)" }}
-			className={`pb-drawer absolute bottom-0 inset-x-0 h-[25vh] bg-panel border-t border-rim z-20 flex flex-col
+			className={`pb-drawer relative bottom-0 inset-x-0 h-[25vh] bg-panel border-t border-rim z-20 flex flex-col
         ${open ? "translate-y-0" : "translate-y-full"}`}>
 			<div className="flex items-center justify-between px-3 py-2 border-b border-edge shrink-0">
 				<div className="flex items-center gap-1.5">
@@ -104,26 +105,10 @@ export default function App() {
 								</div>
 							</div>
 							{/* Status */}
-							<div className="pb-photo-status p-3 border-t border-edge shrink-0">
-								<div className="flex items-center justify-between mb-2">
-									<span className="text-[10px] text-muted font-mono tracking-widest">PHOTOS</span>
-									<span className="text-[10px] text-gold font-mono">
-										{capturedPhotos.length} / {photoCount}
-									</span>
-								</div>
-								<div className="flex gap-1 mb-2.5">
-									{Array.from({ length: photoCount }).map((_, i) => (
-										<div key={i} className={`flex-1 h-0.75 rounded-full transition-colors duration-300 ${capturedPhotos[i] ? "bg-gold" : "bg-dim"}`} />
-									))}
-								</div>
-								<button onClick={() => setCapturedPhotos([])} disabled={capturedPhotos.length === 0} className="w-full py-2 border border-dim rounded-lg text-[11px] font-mono bg-transparent cursor-pointer text-sub disabled:text-dim disabled:cursor-default">
-									CLEAR ({capturedPhotos.length})
-								</button>
-							</div>
+							<PhotoStatus count={capturedPhotos.length} total={photoCount} onClear={() => setCapturedPhotos([])} className="p-3 border-t border-edge shrink-0" />
+							{/* 25vh drawer — absolute, sits above the bottom nav */}
+							<Drawer activePanel={activePanel} onClose={() => setActivePanel(null)} template={template} setTemplate={setTemplate} photos={capturedPhotos} />
 						</div>
-
-						{/* 25vh drawer — absolute, sits above the bottom nav */}
-						<Drawer activePanel={activePanel} onClose={() => setActivePanel(null)} template={template} setTemplate={setTemplate} photos={capturedPhotos} />
 					</div>
 
 					{/* Bottom nav — outside the relative container, always visible */}
@@ -164,33 +149,15 @@ export default function App() {
 					<div className="pb-mobile-preview-content flex-1 relative overflow-hidden">
 						<div className="h-full overflow-y-auto">
 							<div className="pb-mobile-preview-body flex flex-col items-center gap-3 p-4">
-								<div className="flex items-center justify-between w-full">
-									<span className="text-[10px] text-muted font-mono tracking-widest">PHOTOS</span>
-									<span className="text-[10px] text-gold font-mono">
-										{capturedPhotos.length} / {photoCount}
-									</span>
-								</div>
-								<div className="flex gap-1 w-full">
-									{Array.from({ length: photoCount }).map((_, i) => (
-										<div key={i} className={`flex-1 h-0.75 rounded-full transition-colors duration-300 ${capturedPhotos[i] ? "bg-gold" : "bg-dim"}`} />
-									))}
-								</div>
 								<div className="w-2/3 rounded-sm" style={{ boxShadow: "0 8px 40px #000, 0 0 0 1px #2a2a3a" }}>
 									<TemplatePreview template={template} photos={capturedPhotos} />
 								</div>
-								<button
-									onClick={() => {
-										setCapturedPhotos([]);
-									}}
-									disabled={capturedPhotos.length === 0}
-									className="w-full py-2.5 border border-dim rounded-lg text-[11px] font-mono bg-transparent text-sub disabled:text-dim disabled:cursor-default cursor-pointer">
-									CLEAR ({capturedPhotos.length})
-								</button>
+								<PhotoStatus count={capturedPhotos.length} total={photoCount} onClear={() => setCapturedPhotos([])} className="w-full" />
+
+								{/* 25vh drawer — absolute, sits above the bottom nav */}
+								<Drawer activePanel={activePanel} onClose={() => setActivePanel(null)} template={template} setTemplate={setTemplate} photos={capturedPhotos} className="w-full" />
 							</div>
 						</div>
-
-						{/* 25vh drawer — absolute, sits above the bottom nav */}
-						<Drawer activePanel={activePanel} onClose={() => setActivePanel(null)} template={template} setTemplate={setTemplate} photos={capturedPhotos} />
 					</div>
 
 					{/* Bottom nav — outside the relative container, always visible */}
